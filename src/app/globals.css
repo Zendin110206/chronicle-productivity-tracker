@@ -1,0 +1,386 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Colours ------------------------------------------------------------------- */
+
+:root {
+  color-scheme: light;
+
+  --page: #fafbfa;
+  --surface: #ffffff;
+  --fill: #eef2ef;
+  --fill-strong: #e2e9e4;
+  --line: #e2e8e4;
+  --line-strong: #c6d0ca;
+  --ink: #16211b;
+  --soft: #52605a;
+  --faint: #65736b;
+  --accent: #176b45;
+  --accent-strong: #115536;
+  --on-accent: #ffffff;
+  --accent-soft: #dff1e6;
+  --danger: #b3372a;
+  --danger-strong: #972c21;
+  --danger-soft: #fbeae7;
+  --notice-soft: #f8efd9;
+  --notice-ink: #6b4f12;
+
+  /* From an empty square to the darkest one. */
+  --level-0: #e7edea;
+  --level-1: #bfe5cc;
+  --level-2: #7fca9a;
+  --level-3: #38a169;
+  --level-4: #166b43;
+
+  --category-green: #1f9254;
+  --category-red: #e0523f;
+  --category-blue: #2f7de1;
+  --category-amber: #d89705;
+  --category-violet: #7a5ae0;
+  --category-teal: #0e9c9c;
+  --category-orange: #e8711c;
+  --category-pink: #c94f9b;
+  --category-none: #98a59e;
+
+  --shadow-pop: 0 12px 28px -8px rgb(16 33 24 / 0.16), 0 3px 8px -3px rgb(16 33 24 / 0.08);
+  /* At the lower edge of a list when more of it follows. */
+  --edge: rgb(16 33 24 / 0.13);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --page: #121714;
+  --surface: #1b221e;
+  --fill: #1f2723;
+  --fill-strong: #2a342f;
+  --line: #27302b;
+  --line-strong: #3d4a43;
+  --ink: #e7ede9;
+  --soft: #a6b3ab;
+  --faint: #8b988f;
+  --accent: #4bb47b;
+  --accent-strong: #68c792;
+  --on-accent: #07150d;
+  --accent-soft: #1a3527;
+  --danger: #f0847a;
+  --danger-strong: #f59d94;
+  --danger-soft: #3a2220;
+  --notice-soft: #352c18;
+  --notice-ink: #ecd397;
+
+  --level-0: #222a26;
+  --level-1: #1d4a34;
+  --level-2: #2a7a52;
+  --level-3: #45ad75;
+  --level-4: #92e4b0;
+
+  --category-green: #46b176;
+  --category-red: #d64e3e;
+  --category-blue: #4a90ea;
+  --category-amber: #c58a0a;
+  --category-violet: #9583ee;
+  --category-teal: #1a9e9e;
+  --category-orange: #e6742f;
+  --category-pink: #cf5fa8;
+  --category-none: #75827a;
+
+  --shadow-pop: 0 14px 32px -8px rgb(0 0 0 / 0.55), 0 3px 8px -3px rgb(0 0 0 / 0.4);
+  --edge: rgb(0 0 0 / 0.5);
+}
+
+/*
+ * The field is the large panel with the stopwatch. Its colour is the state of the
+ * timer, so that one look from across the room is enough: green counts, sand is a
+ * break, and grey means that nothing is running. Everything inside of the field,
+ * also the squares, takes its colours from here.
+ */
+[data-field] {
+  --field: #eaf0ec;
+  --field-ink: var(--ink);
+  --field-soft: var(--soft);
+  --field-control: rgb(22 33 27 / 0.07);
+  --field-control-strong: rgb(22 33 27 / 0.12);
+  --level-0: #d9e1dc;
+  --level-1: #a9d8ba;
+}
+
+[data-theme="dark"] [data-field],
+[data-theme="dark"][data-field] {
+  --field: #1b221e;
+  --field-control: rgb(231 237 233 / 0.07);
+  --field-control-strong: rgb(231 237 233 / 0.13);
+  --level-0: #2b3530;
+  --level-1: #1f5139;
+}
+
+[data-field="running"],
+[data-theme="dark"] [data-field="running"] {
+  --field: #0f4a33;
+  --field-ink: #f1faf4;
+  --field-soft: #afd8c0;
+  --field-control: rgb(241 250 244 / 0.1);
+  --field-control-strong: rgb(241 250 244 / 0.17);
+  --level-0: #1c5a41;
+  --level-1: #2f7d5a;
+  --level-2: #57aa80;
+  --level-3: #97d9b3;
+  --level-4: #e4faec;
+}
+
+[data-field="paused"] {
+  --field: #f4e8ce;
+  --field-ink: #33270d;
+  --field-soft: #6d5a30;
+  --field-control: rgb(51 39 13 / 0.08);
+  --field-control-strong: rgb(51 39 13 / 0.14);
+  --level-0: #e6d7b3;
+  --level-1: #b5cf9d;
+}
+
+[data-theme="dark"] [data-field="paused"] {
+  --field: #352b17;
+  --field-ink: #f7ecd2;
+  --field-soft: #d0bc8d;
+  --field-control: rgb(247 236 210 / 0.08);
+  --field-control-strong: rgb(247 236 210 / 0.14);
+  --level-0: #473b22;
+  --level-1: #3f5c38;
+  --level-2: #4d8a5b;
+}
+
+/* Theme --------------------------------------------------------------------- */
+
+@theme inline {
+  /* The desktop layout needs this much room. Half a laptop screen gets the one for phones. */
+  --breakpoint-md: 64rem;
+
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-fill: var(--fill);
+  --color-fill-strong: var(--fill-strong);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-on-accent: var(--on-accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-danger-strong: var(--danger-strong);
+  --color-danger-soft: var(--danger-soft);
+  --color-notice-soft: var(--notice-soft);
+  --color-notice-ink: var(--notice-ink);
+  --color-field: var(--field);
+  --color-field-ink: var(--field-ink);
+  --color-field-soft: var(--field-soft);
+  --color-field-control: var(--field-control);
+  --color-field-control-strong: var(--field-control-strong);
+  --color-level-0: var(--level-0);
+  --color-level-1: var(--level-1);
+  --color-level-2: var(--level-2);
+  --color-level-3: var(--level-3);
+  --color-level-4: var(--level-4);
+
+  --font-sans:
+    var(--font-m-plus), "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", system-ui, sans-serif;
+
+  --text-xs: 0.78125rem;
+  --text-xs--line-height: 1.125rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 0.9375rem;
+  --text-base--line-height: 1.4375rem;
+  --text-lg: 1.0625rem;
+  --text-lg--line-height: 1.5rem;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.875rem;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 2.25rem;
+  --text-3xl: 2.5rem;
+  --text-3xl--line-height: 2.875rem;
+
+  --radius-cell: 3px;
+  --radius-control: 10px;
+  --radius-menu: 14px;
+  --radius-sheet: 18px;
+  --radius-field: 22px;
+
+  --shadow-pop: var(--shadow-pop);
+
+  --animate-breathe: breathe 2.6s ease-in-out infinite;
+  --animate-appear: appear 420ms ease-out backwards;
+
+  @keyframes breathe {
+    50% {
+      opacity: 0.45;
+    }
+  }
+
+  @keyframes appear {
+    from {
+      background: var(--level-0);
+    }
+  }
+}
+
+/* Base ---------------------------------------------------------------------- */
+
+@layer base {
+  * {
+    border-color: var(--line);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Short and long pages keep the same width, so nothing jumps between them. */
+  html:has(.scroll-page) {
+    scrollbar-gutter: stable;
+  }
+
+  /* The room for the scrollbar is outside of the page. Behind a dialog it has to get dark too. */
+  html {
+    transition: background-color 200ms;
+  }
+  html:has([data-backdrop][data-open]) {
+    background: color-mix(in srgb, var(--page), #000 35%);
+  }
+  html[data-theme="dark"]:has([data-backdrop][data-open]) {
+    background: color-mix(in srgb, var(--page), #000 60%);
+  }
+
+  /* Messages leave room for the running timer at the bottom of a phone. */
+  @media (width < 64rem) {
+    :root:has([data-dock]) {
+      --dock: 4.3125rem;
+    }
+  }
+
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior-y: none;
+  }
+
+  /* Dialogs and menus always sit above the page. */
+  .app-root {
+    isolation: isolate;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  [data-field] :focus-visible {
+    outline-color: var(--field-ink);
+  }
+
+  ::selection {
+    background: var(--accent-soft);
+  }
+
+  /* iOS zooms into every input with a font below 16 pixels. */
+  @media (pointer: coarse) {
+    input,
+    textarea,
+    select {
+      font-size: 16px !important;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Squares ------------------------------------------------------------------- */
+
+@layer components {
+  /* One square of time: fifteen minutes in the day, or a whole day in the year. */
+  .cell {
+    display: block;
+    aspect-ratio: 1;
+    border-radius: var(--radius-cell);
+    background: var(--level-0);
+  }
+  .cell[data-level="1"] {
+    background: var(--level-1);
+  }
+  .cell[data-level="2"] {
+    background: var(--level-2);
+  }
+  .cell[data-level="3"] {
+    background: var(--level-3);
+  }
+  .cell[data-level="4"] {
+    background: var(--level-4);
+  }
+
+  @media (forced-colors: active) {
+    .cell {
+      border: 1px solid CanvasText;
+      forced-color-adjust: none;
+    }
+  }
+}
+
+/* Details ------------------------------------------------------------------- */
+
+/*
+ * The capitals of M PLUS 2 sit a little below the middle of their line. An arrow or
+ * an icon next to a text follows them, or it would look crooked.
+ */
+@utility optical {
+  translate: 0 1px;
+}
+
+/* A shadow at the end of a list, which disappears behind the last entry. */
+@utility scroll-hint {
+  background:
+    linear-gradient(var(--surface), var(--surface)) bottom / 100% 1.25rem no-repeat local,
+    linear-gradient(to top, var(--edge), transparent) bottom / 100% 0.7rem no-repeat scroll;
+}
+
+/* The line below the header only appears when the page is scrolled under it. */
+@utility line-when-scrolled {
+  border-bottom: 1px solid transparent;
+  @supports (animation-timeline: scroll()) {
+    animation: line-when-scrolled linear both;
+    animation-timeline: scroll();
+    animation-range: 0 1.5rem;
+  }
+}
+
+@keyframes line-when-scrolled {
+  to {
+    border-color: var(--line);
+  }
+}
