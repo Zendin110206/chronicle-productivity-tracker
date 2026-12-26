@@ -258,6 +258,7 @@ function YearSquares({ from, to, today, secondsOf }: SquaresProps) {
                   day === null || day > today ? (
                     <span
                       key={row}
+                      role="gridcell"
                       className={cn(
                         "aspect-square",
                         day && "cell bg-transparent ring-1 ring-line ring-inset",

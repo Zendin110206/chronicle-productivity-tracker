@@ -285,7 +285,7 @@ test("the space bar starts what is on the screen, and only there", async ({ app 
 
 test("works in blocks, and starts the breaks by itself", async ({ app }) => {
   await app.goto("/");
-  await button(app, "Breaks: none").click();
+  await button(app, "No breaks").click();
   const dialog = app.getByRole("dialog", { name: "How do you want to work?" });
   await dialog.getByRole("button", { name: "With breaks" }).click();
   await dialog.getByRole("button", { name: "40 / 10" }).click();

@@ -36,7 +36,7 @@ export function RhythmButton() {
       <button
         type="button"
         onClick={() => setChoosing(true)}
-        aria-label={`Breaks: ${rhythm ? nameOf(rhythm) : "none"}`}
+        title="Choose when to take breaks"
         className="flex h-13 min-w-0 flex-1 items-center justify-center gap-2.5 rounded-xl bg-field-control px-4 font-semibold whitespace-nowrap transition-colors select-none hover:bg-field-control-strong md:flex-none"
       >
         <Repeat aria-hidden className="size-4 shrink-0 optical" />
