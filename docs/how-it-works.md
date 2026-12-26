@@ -25,6 +25,12 @@ The rules are in [`src/lib/sessions/session.ts`](../src/lib/sessions/session.ts)
 - All moments use the clock of the server ([`clock.ts`](../src/lib/time/clock.ts)). Every answer of the database carries its time, so the difference to the device is known.
 - Days belong to the time zone of the account. A session from 23:00 to 01:00 gives one hour to each day.
 
+## Breaks
+
+A rhythm like "30 minutes of work and 10 of break, for 2 hours" is only a plan on top of the timer ([`rhythm.ts`](../src/lib/sessions/rhythm.ts)). It lives on the device that started the session, and all it does is press Pause at the right moment. So the session stays a normal one, and every other device understands it.
+
+A page that is asleep cannot ring. When it wakes up more than 90 seconds late, it does not guess. It asks whether the break really happened. The bell itself runs in [a small worker](../public/alarm.js), because browsers slow down the timers of a tab that nobody looks at.
+
 ## Saving
 
 [`session-store.ts`](../src/lib/sync/session-store.ts) is the heart of it. Every change is first written to the local storage of the browser and shown at once. Then it is sent, and it stays there until the server has confirmed it. The page only says "Saved" after that.

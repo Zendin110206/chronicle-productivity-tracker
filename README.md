@@ -31,6 +31,7 @@ So I built my own. It's free and it stays free. No ads, no premium version, noth
 ## What you get
 
 - **A timer that doesn't lie.** Start, pause, finish. Close the laptop, lose the Wi-Fi, let the browser crash, the time is still right. Start on the laptop, finish on the phone.
+- **Breaks, if you want them.** Study for 2 hours in blocks of 30 minutes with 10 minutes of break? Or 50 and 10, or 47 and 13? Your numbers, not mine. It rings, starts the break, and tells you when you'll be done. Or leave it off and let it just count.
 - **A way to fix it.** Forgot to start it? Add "2 hours" or "08:30 to 10:15". It says 2h but you know it was 3h? Just correct it.
 - **Rough categories, not a to-do list.** Japanese, university, career stuff. I don't care which exact task it was, and there is no field that forces you to say so.
 - **A year of green squares.** One for every day, the more hours the darker. You decide how many hours count as dark green.
