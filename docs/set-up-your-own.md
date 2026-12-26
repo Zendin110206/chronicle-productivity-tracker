@@ -104,7 +104,7 @@ Should the database be asleep anyway, Chronicle tells you so. Open the project i
 | "Chronicle cannot reach the server" on sign-up | The function `create-account` is missing, or **Verify JWT** is still on.                                                                                            |
 | "This copy is private"                         | Sign-ups are closed. Sign in instead, or open them in the settings with the account of the owner.                                                                   |
 | The link in the e-mail opens the wrong page    | Do step 5.                                                                                                                                                          |
-| You forgot your password and no e-mail comes   | Your Chronicle address is not a member of the Supabase team. Add it there for a moment, or set a new password in the dashboard under **Authentication**, **Users**. |
+| You forgot your password and no e-mail comes   | Your Chronicle address is not a member of the Supabase team. Add it there, and ask for the link again.                                                              |
 | "On this device" does not go away              | Chronicle cannot reach the database. Your time is safe on this device and is sent as soon as it can. Keep the browser data until the status says "Saved".           |
 
 ## Run it on your own computer with your own database
