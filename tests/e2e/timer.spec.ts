@@ -81,6 +81,7 @@ test("keeps a note that is still being typed", async ({ app }) => {
   await app.reload();
   await expect(app.getByLabel("Note")).toHaveValue("Kanji");
   // A tap that does not take the focus out of the box, like on an iPhone.
+  await app.getByLabel("Note").press("End");
   await app.getByLabel("Note").pressSequentially(" review");
   await button(app, "Finish").evaluate((element) => (element as HTMLElement).click());
   await expect(app.getByRole("listitem").filter({ hasText: "Kanji review" })).toBeVisible();
@@ -131,6 +132,7 @@ test("undo does not stop the next timer", async ({ app, account }) => {
   await app.keyboard.press("f");
   await expect(app.getByText(/^Finished with (39|40)m$/)).toBeVisible();
   await app.getByRole("link", { name: "Today", exact: true }).click();
+  await expect(button(app, "Start")).toBeVisible();
   await app.keyboard.press("Space");
   await expect(button(app, "Pause")).toBeVisible();
   await button(app, "Undo").click();
