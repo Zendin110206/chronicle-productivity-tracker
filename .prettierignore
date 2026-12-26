@@ -1,0 +1,6 @@
+.next
+pnpm-lock.yaml
+next-env.d.ts
+playwright-report
+test-results
+src/app/icon.svg
