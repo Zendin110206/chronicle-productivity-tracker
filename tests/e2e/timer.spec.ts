@@ -282,3 +282,50 @@ test("the space bar starts what is on the screen, and only there", async ({ app 
   await expect.poll(() => app.evaluate(() => window.scrollY)).toBeGreaterThan(0);
   await expect(button(app, "Pause")).toBeVisible();
 });
+
+test("works in blocks, and starts the breaks by itself", async ({ app }) => {
+  await app.goto("/");
+  await button(app, "Breaks: none").click();
+  const dialog = app.getByRole("dialog", { name: "How do you want to work?" });
+  await dialog.getByRole("button", { name: "With breaks" }).click();
+  await dialog.getByRole("button", { name: "40 / 10" }).click();
+  await dialog.getByLabel("Work", { exact: true }).fill("30");
+  await dialog.getByRole("button", { name: "2h", exact: true }).click();
+  await expect(dialog.getByText("4 blocks of work, 2h 30m with the breaks.")).toBeVisible();
+  await dialog.getByRole("button", { name: "Use 30 / 10, 2h" }).click();
+
+  await button(app, "Start").click();
+  await expect(timer(app)).toContainText("Focus 1 of 4, break at");
+  await expect(app.getByRole("timer")).toHaveAccessibleName(/^(29|30) minutes left$/);
+  // The block is over at the moment when its half hour is full.
+  await startedAgo(app, 30);
+  await expect(timer(app)).toContainText("Break until");
+  await expect(app.getByRole("timer")).toHaveAccessibleName(/^[89] minutes left$/);
+  await button(app, "Resume").click();
+  await expect(timer(app)).toContainText("Focus 2 of 4");
+  await button(app, "Finish").click();
+  await expect(app.getByRole("listitem").filter({ hasText: "General Productivity" })).toContainText(
+    "30m",
+  );
+  await expectSaved(app);
+});
+
+test("asks what happened when the bell could not ring", async ({ app }) => {
+  await app.addInitScript(() =>
+    window.localStorage.setItem(
+      "chronicle:rhythm",
+      JSON.stringify({ rhythm: { focus: 25, rest: 5, total: null }, goesOn: false, sound: false }),
+    ),
+  );
+  await app.goto("/");
+  await button(app, "Start").click();
+  await startedAgo(app, 40);
+  await expect(app.getByText(/^It was time for a break at/)).toBeVisible();
+  await app.getByRole("button", { name: /^Break since/ }).click();
+  // That break is over by now as well, and only the first 25 minutes count.
+  await expect(timer(app)).toContainText("The break is over");
+  await button(app, "Finish").click();
+  await expect(app.getByRole("listitem").filter({ hasText: "General Productivity" })).toContainText(
+    "25m",
+  );
+});

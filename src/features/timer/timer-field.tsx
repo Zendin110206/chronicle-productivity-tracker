@@ -1,6 +1,6 @@
 "use client";
 
-import { Clock3, MoreHorizontal, Pause, Play, Square, Trash2, Undo2 } from "lucide-react";
+import { Clock3, MoreHorizontal, Pause, Play, Repeat, Square, Trash2, Undo2 } from "lucide-react";
 import { useRef, useState, type ReactNode, type Ref } from "react";
 import { cn } from "@/components/ui/cn";
 import { Menu, MenuItem } from "@/components/ui/menu";
@@ -26,14 +26,21 @@ import {
 } from "@/lib/time/format";
 import { dayAt } from "@/lib/time/zone";
 import { useChronicle } from "@/state/chronicle";
+import { rhythmProgress } from "@/state/rhythm";
 import { useSecond, useToday } from "@/state/time";
 import { DaySquares } from "./day-squares";
 import { isDoubleTap } from "./double-tap";
 import { LongSessionNotice } from "./long-session";
 import { NoteInput } from "./note-input";
+import { RhythmButton } from "./rhythm-dialog";
+import { RhythmBar, RhythmNotice, rhythmStatus } from "./rhythm-display";
 import { StartTimeDialog } from "./start-time-dialog";
-import { BigDuration, Stopwatch } from "./stopwatch";
+import { BigDuration, Countdown, Stopwatch } from "./stopwatch";
 import { timerState } from "./timer-state";
+import { useRhythm } from "./use-rhythm";
+
+/** Right below the buttons on a phone, and below both columns on a larger screen. */
+const NOTICE = "max-md:order-1 md:order-last md:col-span-2";
 
 /** What today adds up to, with the session that is still running. */
 function useTotals(today: Day, now: number) {
@@ -56,6 +63,8 @@ export function TimerField() {
   const today = useToday(settings.time_zone);
   const totals = useTotals(today, now);
   const shown = running ?? finished?.after ?? null;
+  const rhythm = useRhythm(now);
+  const details = running && rhythm && { ...rhythm, session: running, now };
 
   return (
     <section
@@ -65,13 +74,22 @@ export function TimerField() {
     >
       <div className="min-w-0">
         <p className="min-h-5.5 text-field-soft">
-          <StatusLine session={shown} now={now} today={today} />
+          {(details && rhythmStatus(details, settings.time_zone)) ?? (
+            <StatusLine session={shown} now={now} today={today} />
+          )}
         </p>
-        <div className="mt-4 mb-6">
-          {shown ? (
+        <div className="relative mt-4 mb-6">
+          {rhythm && rhythm.phase.kind !== "done" ? (
+            <Countdown left={rhythm.phase.left} />
+          ) : shown ? (
             <Stopwatch seconds={productiveSeconds(shown, now)} />
           ) : (
             <BigDuration seconds={totals.today} label="Productive time today" />
+          )}
+          {rhythm && (
+            <div className="absolute inset-x-0 -bottom-3.5">
+              <RhythmBar {...rhythm} />
+            </div>
           )}
         </div>
         <div className="flex flex-col gap-2.5 sm:flex-row">
@@ -95,13 +113,8 @@ export function TimerField() {
         </div>
         <Buttons />
       </div>
-      {running && (
-        <LongSessionNotice
-          session={running}
-          now={now}
-          className="max-md:order-1 md:order-last md:col-span-2"
-        />
-      )}
+      {running && <LongSessionNotice session={running} now={now} className={NOTICE} />}
+      {details && <RhythmNotice {...details} className={NOTICE} />}
       <TodayPanel today={today} now={now} totals={totals} className="max-md:order-2" />
     </section>
   );
@@ -172,6 +185,7 @@ function Buttons() {
           </TimerButton>
         )}
         {running && <MoreMenu session={running} />}
+        {!running && !finished && <RhythmButton />}
         {!running && finished && (
           <TimerButton icon={<Undo2 aria-hidden className="size-4.5" />} onClick={undoFinish}>
             Undo
@@ -233,6 +247,7 @@ function TimerButton({ ref, main, icon, shortcut, onClick, children }: TimerButt
 
 function MoreMenu({ session }: { session: Session }) {
   const { remove } = useChronicle();
+  const progress = rhythmProgress.use();
   const [changingStart, setChangingStart] = useState(false);
   return (
     <>
@@ -251,6 +266,11 @@ function MoreMenu({ session }: { session: Session }) {
         <MenuItem icon={Clock3} onClick={() => setChangingStart(true)}>
           Change start time
         </MenuItem>
+        {progress?.sessionId === session.id && (
+          <MenuItem icon={Repeat} onClick={() => rhythmProgress.write(null)}>
+            Just count from now on
+          </MenuItem>
+        )}
         <MenuItem icon={Trash2} danger onClick={() => remove(session)}>
           Delete session
         </MenuItem>

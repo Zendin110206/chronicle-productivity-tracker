@@ -5,6 +5,7 @@ import { lastEventAt, openPause, type Session } from "@/lib/sessions/session";
 import type { Settings } from "@/lib/settings";
 import { formatDuration } from "@/lib/time/format";
 import { useChronicle } from "@/state/chronicle";
+import { FieldNotice } from "./field-notice";
 
 const HOUR = 3_600_000;
 const snoozeKey = (session: Session) => `chronicle:keep-going:${session.id}`;
@@ -29,35 +30,23 @@ export function LongSessionNotice({ session, now, className }: Props) {
   if (!isForgotten(session, settings, now)) return null;
 
   return (
-    <div className={className}>
-      <div className="rounded-menu bg-field-control p-4">
-        <p className="font-semibold">Is this still going?</p>
-        <p className="mt-0.5 text-field-soft">
-          The timer has been running for {formatDuration((now - lastEventAt(session)) / 1000)}{" "}
-          without a break. Chronicle has not changed anything. You decide what counts.
-        </p>
-        <div className="mt-3.5 flex flex-wrap gap-2">
-          <button type="button" className={choice} onClick={() => askForEnd(true)}>
-            I stopped earlier
-          </button>
-          <button type="button" className={choice} onClick={() => finish()}>
-            Finish now
-          </button>
-          <button
-            type="button"
-            className={choice}
-            onClick={() => {
-              window.localStorage.setItem(snoozeKey(session), String(now));
-              setConfirmed(now);
-            }}
-          >
-            Keep going
-          </button>
-        </div>
-      </div>
-    </div>
+    <FieldNotice
+      title="Is this still going?"
+      className={className}
+      actions={[
+        { label: "I stopped earlier", onClick: () => askForEnd(true) },
+        { label: "Finish now", onClick: () => finish() },
+        {
+          label: "Keep going",
+          onClick: () => {
+            window.localStorage.setItem(snoozeKey(session), String(now));
+            setConfirmed(now);
+          },
+        },
+      ]}
+    >
+      The timer has been running for {formatDuration((now - lastEventAt(session)) / 1000)} without a
+      break. Chronicle has not changed anything. You decide what counts.
+    </FieldNotice>
   );
 }
-
-const choice =
-  "h-10 rounded-control bg-field-control px-3.5 text-sm font-semibold transition-colors hover:bg-field-control-strong pointer-coarse:h-11";

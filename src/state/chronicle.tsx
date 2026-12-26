@@ -26,10 +26,13 @@ import {
   updateSettings,
   type Overview,
 } from "@/lib/api";
+import { prepareBell } from "@/lib/bell";
 import type { Category } from "@/lib/categories";
+import { startRhythm } from "@/lib/sessions/rhythm";
 import {
   finishTimer,
   isActive,
+  isPaused,
   LONGEST_SESSION_MS,
   pauseTimer,
   productiveSeconds,
@@ -52,6 +55,7 @@ import { formatDuration } from "@/lib/time/format";
 import type { Account } from "./account";
 import { onceQuiet } from "./debounce";
 import { useDraft, type Draft } from "./draft";
+import { rhythmChoice, rhythmProgress } from "./rhythm";
 import { setTheme } from "./theme";
 
 /** A session that was just finished, and what it was a moment before. */
@@ -77,8 +81,9 @@ type Chronicle = {
   start: (input: { categoryId: string | null; note: string }) => void;
   /** Starts with the category and the note that are on the screen. */
   startNext: () => void;
-  pause: () => void;
-  resume: () => void;
+  /** Begins a break, now or a moment ago, and says which one it is. */
+  pause: (at?: number) => string | null;
+  resume: (at?: number) => void;
   /** Ends the running session, now or at an earlier moment. */
   finish: (at?: number) => void;
   /** Only for some seconds after Finish was pressed on Today. */
@@ -305,8 +310,11 @@ export function ChronicleProvider({
     const start: Chronicle["start"] = ({ categoryId, note }) => {
       if (current()) return;
       setFinished(null);
-      const at = clock.second();
-      store.change(startTimer({ id: crypto.randomUUID(), at, categoryId, note: note.trim() }));
+      const id = crypto.randomUUID();
+      const { rhythm } = rhythmChoice.read();
+      rhythmProgress.write(rhythm && startRhythm(id, rhythm));
+      prepareBell();
+      store.change(startTimer({ id, at: clock.second(), categoryId, note: note.trim() }));
     };
 
     return {
@@ -326,15 +334,18 @@ export function ChronicleProvider({
         start(draft);
         draft.setNote("");
       },
-      pause: () => {
+      pause: (at) => {
         const session = current();
-        if (session) {
-          store.change(pauseTimer(session, clock.second(), crypto.randomUUID()), session);
-        }
+        if (!session || isPaused(session)) return null;
+        const id = crypto.randomUUID();
+        store.change(pauseTimer(session, at ?? clock.second(), id), session);
+        return id;
       },
-      resume: () => {
+      resume: (at) => {
         const session = current();
-        if (session) store.change(resumeTimer(session, clock.second()), session);
+        if (!session) return;
+        prepareBell();
+        store.change(resumeTimer(session, at ?? clock.second()), session);
       },
       finish: (at) => {
         const before = current();

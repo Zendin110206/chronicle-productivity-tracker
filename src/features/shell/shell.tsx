@@ -9,6 +9,7 @@ import { cn } from "@/components/ui/cn";
 import { SessionDialog } from "@/features/sessions/session-dialog";
 import { StoppedEarlier } from "@/features/timer/stopped-earlier";
 import { timerState } from "@/features/timer/timer-state";
+import { useRhythmBell } from "@/features/timer/use-rhythm";
 import { rememberActivity } from "@/state/activity";
 import { useChronicle } from "@/state/chronicle";
 import { useMediaQuery } from "@/state/media";
@@ -35,6 +36,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const joined = onToday && onPhone ? state : undefined;
 
   useShortcuts({ onAdd: () => setAdding(true) });
+  useRhythmBell();
   useThemeColor(header, `${state} ${ready}`);
 
   useEffect(() => {

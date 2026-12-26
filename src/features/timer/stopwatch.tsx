@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { formatClock, spokenDuration } from "@/lib/time/format";
+import { formatClock, formatCountdown, spokenDuration } from "@/lib/time/format";
 
 /** A colon sits on the baseline, made for sentences. Between digits it has to be in the middle. */
 function Digits({ text }: { text: string }) {
@@ -31,9 +31,18 @@ function Big({ letters, children }: { letters: number; children: ReactNode }) {
 
 /** The running session as hours, minutes, and seconds. */
 export function Stopwatch({ seconds }: { seconds: number }) {
-  const text = formatClock(seconds);
+  return <Clock text={formatClock(seconds)} label={spokenDuration(seconds)} />;
+}
+
+/** What is left of a block of work or of a break. */
+export function Countdown({ left }: { left: number }) {
+  const label = `${spokenDuration(Math.abs(left))} ${left < 0 ? "over" : "left"}`;
+  return <Clock text={formatCountdown(left)} label={label} />;
+}
+
+function Clock({ text, label }: { text: string; label: string }) {
   return (
-    <p role="timer" aria-label={spokenDuration(seconds)} className="@container">
+    <p role="timer" aria-label={label} className="@container">
       <span aria-hidden>
         <Big letters={text.length}>
           <Digits text={text.slice(0, -3)} />

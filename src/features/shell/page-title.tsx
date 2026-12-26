@@ -4,7 +4,8 @@ import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { categoryName } from "@/lib/categories";
 import { isPaused, productiveSeconds } from "@/lib/sessions/session";
-import { formatClock } from "@/lib/time/format";
+import { useRhythm } from "@/features/timer/use-rhythm";
+import { formatClock, formatCountdown } from "@/lib/time/format";
 import { useChronicle } from "@/state/chronicle";
 import { useResolvedTheme } from "@/state/theme";
 import { useSecond } from "@/state/time";
@@ -15,11 +16,15 @@ export function PageTitle() {
   const { running, categories } = useChronicle();
   const pathname = usePathname();
   const now = useSecond(running !== null);
+  const phase = useRhythm(now)?.phase;
   const page = PAGES.find(({ href }) => isCurrent(href, pathname));
 
   let title = page && page.href !== "/" ? `${page.label} | Chronicle` : "Chronicle";
   if (running) {
-    const time = formatClock(productiveSeconds(running, now));
+    const time =
+      phase && phase.kind !== "done"
+        ? formatCountdown(phase.left)
+        : formatClock(productiveSeconds(running, now));
     title = isPaused(running)
       ? `Break, ${time} | Chronicle`
       : `${time} ${categoryName(categories, running.categoryId)}`;

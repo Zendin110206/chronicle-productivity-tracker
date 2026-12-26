@@ -6,9 +6,10 @@ import { cn } from "@/components/ui/cn";
 import { isDoubleTap } from "@/features/timer/double-tap";
 import { isForgotten } from "@/features/timer/long-session";
 import { timerState } from "@/features/timer/timer-state";
+import { useRhythm } from "@/features/timer/use-rhythm";
 import { categoryName } from "@/lib/categories";
 import { isPaused, productiveSeconds } from "@/lib/sessions/session";
-import { formatClock } from "@/lib/time/format";
+import { formatClock, formatCountdown } from "@/lib/time/format";
 import { useChronicle } from "@/state/chronicle";
 import { useSecond } from "@/state/time";
 
@@ -16,8 +17,10 @@ import { useSecond } from "@/state/time";
 export function DockedTimer({ className }: { className?: string }) {
   const { running, categories, settings, pause, resume } = useChronicle();
   const now = useSecond(running !== null);
+  const phase = useRhythm(now)?.phase;
   if (!running) return null;
   const paused = isPaused(running);
+  const breakIsOver = phase?.kind === "rest" && phase.left <= 0;
   return (
     <div
       data-field={timerState(running)}
@@ -27,10 +30,16 @@ export function DockedTimer({ className }: { className?: string }) {
       )}
     >
       <Link href="/" className="flex min-w-0 flex-1 items-baseline gap-2.5">
-        <span className="font-semibold">{formatClock(productiveSeconds(running, now))}</span>
+        <span className="font-semibold">
+          {phase && phase.kind !== "done"
+            ? formatCountdown(phase.left)
+            : formatClock(productiveSeconds(running, now))}
+        </span>
         <span className="truncate text-sm text-field-soft">
           {paused
-            ? "On a break"
+            ? breakIsOver
+              ? "The break is over"
+              : "On a break"
             : isForgotten(running, settings, now)
               ? "Still going?"
               : categoryName(categories, running.categoryId)}

@@ -9,6 +9,11 @@ export function formatClock(seconds: number): string {
   return `${pad(Math.floor(whole / 3600))}:${pad(Math.floor(whole / 60) % 60)}:${pad(whole % 60)}`;
 }
 
+/** What is left of a block as "17:26", or "+02:10" when it is over since then. */
+export function formatCountdown(left: number): string {
+  return `${left < 0 ? "+" : ""}${formatClock(Math.abs(left)).replace(/^00:/, "")}`;
+}
+
 /** 12258 becomes "3h 24m". Times below one minute are shown in seconds. */
 export function formatDuration(seconds: number): string {
   const whole = Math.max(0, Math.floor(seconds));

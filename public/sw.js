@@ -14,7 +14,7 @@ const NETWORK_TIMEOUT_MS = 4000;
 async function storeApp() {
   const pages = await caches.open(PAGES);
   const files = await caches.open(FILES);
-  const needed = new Set();
+  const needed = new Set(["/alarm.js"]);
   await Promise.allSettled(
     APP_PAGES.map(async (page) => {
       const response = await fetch(page);
@@ -87,7 +87,18 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
   if (request.mode === "navigate") event.respondWith(openPage(request));
-  else if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/")) {
+  else if (/^\/(_next\/static\/|icons\/|alarm\.js$)/.test(url.pathname)) {
     event.respondWith(openFile(request));
   }
+});
+
+/** A tap on "Time for a break" leads back to the timer. */
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
+      const [open] = windows;
+      return open ? open.focus() : self.clients.openWindow("/");
+    }),
+  );
 });
