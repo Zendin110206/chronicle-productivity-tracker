@@ -107,6 +107,7 @@ test("moves a session to another day together with its break", async ({ app, acc
 
 test("knows what one and a half hours are, also with a comma", async ({ app }) => {
   await app.goto("/");
+  await expect(timer(app)).toBeVisible();
   await app.keyboard.press("n");
   const dialog = app.getByRole("dialog", { name: "Add time" });
   // The first box has the focus already, and Enter is enough to add the time.
