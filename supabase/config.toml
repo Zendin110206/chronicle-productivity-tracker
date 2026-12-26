@@ -1,0 +1,30 @@
+# Settings for a Supabase stack on your own computer: supabase start
+# They are not used by the project in the cloud. See docs/set-up-your-own.md for that one.
+
+project_id = "chronicle"
+
+[api]
+# New projects in the cloud give nobody rights on new tables. Do the same here, or
+# a missing "grant" would only be noticed after a release.
+auto_expose_new_tables = false
+
+[db]
+major_version = 17
+
+[auth]
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/**"]
+minimum_password_length = 8
+
+[auth.email]
+enable_confirmations = false
+
+[auth.rate_limit]
+# The browser tests sign in dozens of people within a few minutes.
+sign_in_sign_ups = 1000
+token_refresh = 1000
+
+[functions.create-account]
+# People who create an account have no token yet. The function checks by itself
+# whether sign-ups are open.
+verify_jwt = false
