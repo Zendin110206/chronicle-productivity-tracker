@@ -447,7 +447,7 @@ declare
   v_user uuid := (select auth.uid());
   v_item record;
   v_id uuid;
-  v_ids jsonb := '{}';
+  v_ids jsonb := '{}'::jsonb;
   v_new_categories integer := 0;
   v_restored uuid[];
 begin
