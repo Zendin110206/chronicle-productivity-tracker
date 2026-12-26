@@ -164,7 +164,7 @@ function TimerSettings() {
     >
       <Row
         label="Ask about a forgotten timer"
-        hint="When it runs for a long time without a break. The time is never changed without you."
+        hint="After this long without a break, Chronicle asks if you forgot to press Finish. It never changes your time by itself."
       >
         <Select
           label="Ask about a forgotten timer"
