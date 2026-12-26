@@ -57,13 +57,30 @@ export function CategoryFilterSelect(props: {
   );
 }
 
-/** A year of days. The greener a square, the more time went into that day. */
+const ROLLING = "chronicle:activity-rolling";
+
+/**
+ * A year of days. The greener a square, the more time went into that day. On the first
+ * of January it starts again, with 365 empty squares to fill.
+ */
 export function YearActivity() {
   const { settings } = useChronicle();
   const today = useToday(settings.time_zone);
   const rows = useLiveRows();
   const [filter, setFilter] = useState<CategoryFilter>({ type: "all" });
-  const [year, setYear] = useState<number | "recent">("recent");
+  const thisYear = Number(today.slice(0, 4));
+  const [rolling, setRolling] = useState(() => window.localStorage.getItem(ROLLING) === "yes");
+  const [earlier, setEarlier] = useState<number | null>(null);
+  const year = earlier ?? (rolling ? "recent" : thisYear);
+
+  const choose = (next: number | "recent") => {
+    // An earlier year is only for a look back. The other two are remembered.
+    const isEarlier = next !== "recent" && next !== thisYear;
+    setEarlier(isEarlier ? next : null);
+    if (isEarlier) return;
+    setRolling(next === "recent");
+    window.localStorage.setItem(ROLLING, next === "recent" ? "yes" : "no");
+  };
 
   const firstDay = rows.reduce<Day | null>(
     (first, row) => (first === null || row.day < first ? row.day : first),
@@ -98,10 +115,10 @@ export function YearActivity() {
             size="sm"
             align="end"
             value={year}
-            onChange={setYear}
+            onChange={choose}
             options={[
-              { value: "recent" as const, label: "Last 12 months" },
               ...yearsSince(firstDay, today).map((value) => ({ value, label: String(value) })),
+              { value: "recent" as const, label: "Last 12 months" },
             ]}
           />
         </div>
@@ -130,10 +147,18 @@ function YearSquares({ from, to, today, secondsOf }: SquaresProps) {
   const grid = yearGrid({ from, to }, settings.week_starts_on);
   const columns = grid.weeks.length;
 
-  // On a phone the year is wider than the screen. The newest days are what matters.
+  // On a phone the year is wider than the screen. Today is what matters, and in January
+  // that is not the right end.
   useLayoutEffect(() => {
     const element = scroller.current;
-    if (element) element.scrollLeft = element.scrollWidth;
+    if (!element) return;
+    element.scrollLeft = element.scrollWidth;
+    const cell = element.querySelector(`[data-day="${today}"]`);
+    if (!cell) return;
+    const beyond = element.getBoundingClientRect().right - cell.getBoundingClientRect().right;
+    element.scrollLeft += 28 - beyond;
+    // Only once. Later, people scroll where they want.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const show = (target: EventTarget) => {
