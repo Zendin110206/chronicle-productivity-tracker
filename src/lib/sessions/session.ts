@@ -92,13 +92,18 @@ export function resumeTimer(session: Session, at: number): Session {
   const open = openPause(session);
   if (!isActive(session) || !open) return session;
   const endedAt = Math.max(at, open.startedAt);
+  const others = session.pauses.filter((pause) => pause !== open);
+  // A break before any work was not inside of the session. It begins with the work.
+  if (open.startedAt === session.startedAt) return { ...session, startedAt: endedAt, pauses: [] };
   return {
     ...session,
-    pauses: session.pauses.flatMap((pause) => {
-      if (pause !== open) return [pause];
-      return endedAt > open.startedAt ? [{ ...pause, endedAt }] : [];
-    }),
+    pauses: endedAt > open.startedAt ? [...others, { ...open, endedAt }] : others,
   };
+}
+
+/** True while somebody is on a break and has not done anything in this session yet. */
+export function hasNotBegun(session: Session): boolean {
+  return isActive(session) && openPause(session)?.startedAt === session.startedAt;
 }
 
 /**

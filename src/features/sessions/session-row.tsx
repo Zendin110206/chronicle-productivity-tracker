@@ -1,6 +1,6 @@
 "use client";
 
-import { MoreHorizontal, Pencil, Play, Trash2 } from "lucide-react";
+import { MoreHorizontal, Pencil, Play, SquareSplitHorizontal, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { CategoryMark } from "@/components/category-mark";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,7 @@ import { formatDuration, formatTime } from "@/lib/time/format";
 import { dayAt } from "@/lib/time/zone";
 import { useChronicle } from "@/state/chronicle";
 import { SessionDialog } from "./session-dialog";
+import { SplitDialog } from "./split-dialog";
 
 const KIND_LABEL = { tracked: "Tracked", manual: "Manual", adjusted: "Adjusted" };
 
@@ -24,6 +25,7 @@ export function SessionRow({ entry, day }: Props) {
   const { session, seconds } = entry;
   const { categories, settings, running, start, remove } = useChronicle();
   const [editing, setEditing] = useState(false);
+  const [splitting, setSplitting] = useState(false);
   const zone = settings.time_zone;
   const category = categories.find((other) => other.id === session.categoryId);
   const kind = KIND_LABEL[kindOf(session)];
@@ -75,6 +77,13 @@ export function SessionRow({ entry, day }: Props) {
           Edit
         </MenuItem>
         <MenuItem
+          icon={SquareSplitHorizontal}
+          disabled={whole < 120}
+          onClick={() => setSplitting(true)}
+        >
+          Split in two
+        </MenuItem>
+        <MenuItem
           icon={Play}
           disabled={running !== null}
           onClick={() => start({ categoryId: session.categoryId, note: session.note })}
@@ -87,6 +96,7 @@ export function SessionRow({ entry, day }: Props) {
         </MenuItem>
       </Menu>
       {editing && <SessionDialog session={session} onClosed={() => setEditing(false)} />}
+      {splitting && <SplitDialog session={session} onClosed={() => setSplitting(false)} />}
     </li>
   );
 }

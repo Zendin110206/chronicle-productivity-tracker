@@ -186,3 +186,24 @@ test("chooses a range of days from the first click", async ({ app, account }) =>
   await expect(row(app, "outside")).toHaveCount(0);
   await expect(row(app, "inside")).toBeVisible();
 });
+
+test("splits an hour between two subjects", async ({ app, account }) => {
+  await addSessions(account, [
+    { started_at: "2026-12-20T01:00:00Z", ended_at: "2026-12-20T02:00:00Z", note: "both" },
+  ]);
+  await app.goto("/history");
+  await row(app, "both").getByRole("button").click();
+  await app.getByRole("menuitem", { name: "Split in two" }).click();
+  const dialog = app.getByRole("dialog", { name: "Split this session" });
+  await dialog.getByLabel("Minutes").fill("40");
+  await dialog.getByRole("group", { name: "First" }).getByRole("combobox").click();
+  await app.getByRole("option", { name: "Japanese Language" }).click();
+  await dialog.getByRole("group", { name: "Then" }).getByRole("combobox").click();
+  await app.getByRole("option", { name: "Career Development" }).click();
+  await dialog.getByRole("button", { name: "Split into 40m and 20m" }).click();
+
+  await expect(row(app, "Japanese Language")).toContainText("08:00 – 08:40");
+  await expect(row(app, "Career Development")).toContainText("08:40 – 09:00");
+  await expect(app.getByRole("region", { name: "Sunday, 20 December" })).toContainText("1h");
+  await expectSaved(app);
+});
