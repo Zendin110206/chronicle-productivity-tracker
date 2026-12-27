@@ -259,20 +259,22 @@ function DeletedSessions() {
 
   return (
     <Row
-      stacked={showing}
       label="Deleted sessions"
       hint="They can be brought back for 30 days. After that they are gone for good."
     >
-      {showing ? (
-        <ul className="divide-y divide-line">
+      <Button aria-expanded={showing} onClick={() => setShowing(!showing)}>
+        {showing ? "Hide" : `Show ${data.length}`}
+      </Button>
+      {showing && (
+        <ul className="w-full divide-y divide-line">
           {data.map((session) => (
             <li key={session.id} className="flex items-center gap-3 py-1.5">
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-medium">
-                  {categoryName(categories, session.categoryId)},{" "}
-                  {formatDuration(productiveSeconds(session, 0))}
+                  {categoryName(categories, session.categoryId)}
                 </span>
                 <span className="block truncate text-sm text-soft">
+                  {formatDuration(productiveSeconds(session, 0))},{" "}
                   {formatDay(
                     session.entryDate ?? dayAt(session.startedAt ?? 0, settings.time_zone),
                     "date",
@@ -296,8 +298,6 @@ function DeletedSessions() {
             </li>
           ))}
         </ul>
-      ) : (
-        <Button onClick={() => setShowing(true)}>Show {data.length}</Button>
       )}
     </Row>
   );

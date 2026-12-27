@@ -22,22 +22,12 @@ export function Section({ id, title, description, children }: SectionProps) {
   );
 }
 
-type RowProps = {
-  label: string;
-  hint?: ReactNode;
-  children?: ReactNode;
-  /** Puts the control below the text, for wide controls. */
-  stacked?: boolean;
-};
+type RowProps = { label: string; hint?: ReactNode; children?: ReactNode };
 
-export function Row({ label, hint, children, stacked }: RowProps) {
+/** The text on the left, and its control on the right. A child with the full width goes below. */
+export function Row({ label, hint, children }: RowProps) {
   return (
-    <div
-      className={cn(
-        "flex gap-x-6 gap-y-3 py-4 first:pt-0 last:pb-0",
-        stacked ? "flex-col" : "flex-wrap items-center justify-between",
-      )}
-    >
+    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-4 first:pt-0 last:pb-0">
       <div className={cn("min-w-0 flex-1", hint ? "basis-56" : "basis-32")}>
         <p className="font-medium">{label}</p>
         {hint && <p className="mt-0.5 text-sm text-soft">{hint}</p>}
