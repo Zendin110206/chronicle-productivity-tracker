@@ -356,8 +356,9 @@ export function ChronicleProvider({
         const before = current();
         if (!before) return;
         const after = finishTimer(before, at ?? clock.second());
-        if (hasNotBegun(before)) {
-          // Only a break so far, after a change of the category. There is nothing to keep.
+        if (hasNotBegun(before) && !before.note) {
+          // Only a break so far, after a change of the category. Without a note, there is
+          // nothing to keep.
           store.change({ ...after, deletedAt: clock.second() }, before);
           return;
         }
