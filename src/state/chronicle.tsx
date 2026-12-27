@@ -27,19 +27,22 @@ import {
   type Overview,
 } from "@/lib/api";
 import { prepareBell } from "@/lib/bell";
-import type { Category } from "@/lib/categories";
-import { startRhythm } from "@/lib/sessions/rhythm";
+import { categoryName, type Category } from "@/lib/categories";
+import { carryOver, startRhythm } from "@/lib/sessions/rhythm";
 import {
   finishTimer,
+  hasNotBegun,
   isActive,
   isPaused,
   LONGEST_SESSION_MS,
   pauseTimer,
   productiveSeconds,
   resumeTimer,
+  sameTimes,
   startTimer,
   type Session,
 } from "@/lib/sessions/session";
+import { switchTimer } from "@/lib/sessions/split";
 import { DEFAULT_SETTINGS, type Settings } from "@/lib/settings";
 import { withChanges, type LedgerRow } from "@/lib/stats/ledger";
 import { supabase } from "@/lib/supabase/client";
@@ -93,6 +96,8 @@ type Chronicle = {
   asksForEnd: boolean;
   askForEnd: (asking: boolean) => void;
   changeRunning: (change: Partial<Pick<Session, "categoryId" | "note" | "startedAt">>) => void;
+  /** Ends the running session and goes on in another category, without a gap. */
+  switchCategory: (categoryId: string | null, at: number) => void;
   /** Saves a new or edited session. `before` is the version that was edited. */
   save: (next: Session, before: Session | null) => void;
   remove: (session: Session) => void;
@@ -351,6 +356,11 @@ export function ChronicleProvider({
         const before = current();
         if (!before) return;
         const after = finishTimer(before, at ?? clock.second());
+        if (hasNotBegun(before)) {
+          // Only a break so far, after a change of the category. There is nothing to keep.
+          store.change({ ...after, deletedAt: clock.second() }, before);
+          return;
+        }
         if (after.endedAt! - after.startedAt! > LONGEST_SESSION_MS) {
           askForEnd(true);
           return;
@@ -371,6 +381,33 @@ export function ChronicleProvider({
       changeRunning: (fields) => {
         const session = current();
         if (session) store.change({ ...session, ...fields }, session);
+      },
+      switchCategory: (categoryId, at) => {
+        const before = current();
+        if (!before) return;
+        const { ended, next } = switchTimer(before, at, { id: crypto.randomUUID(), categoryId });
+        const plan = rhythmProgress.read();
+        store.change(ended, before);
+        store.change(next);
+        if (plan?.sessionId === before.id) rhythmProgress.write(carryOver(plan, ended, next.id));
+        toast(`${categoryName(categories, before.categoryId)}: ${lengthOf(ended)}`, {
+          description: `From now on, it is ${categoryName(categories, categoryId)}.`,
+          action: {
+            label: "Undo",
+            onClick: () => {
+              const latest = current();
+              if (!latest || latest.id !== next.id || !sameTimes(latest, next)) {
+                toast("This cannot be undone anymore", {
+                  description: "The next session has changed. You can still edit both of them.",
+                });
+                return;
+              }
+              store.change({ ...finishTimer(latest, at), deletedAt: clock.second() }, latest);
+              store.change(before, ended);
+              if (plan?.sessionId === before.id) rhythmProgress.write(plan);
+            },
+          },
+        });
       },
       save: (next, before) => store.change(next, before),
       remove: (before) => {

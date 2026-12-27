@@ -329,3 +329,28 @@ test("asks what happened when the bell could not ring", async ({ app }) => {
     "25m",
   );
 });
+
+test("changes the subject in the middle, and keeps the first part", async ({ app, account }) => {
+  await app.goto("/");
+  await choose(app, "Category", "Japanese Language");
+  await button(app, "Start").click();
+  await startedAgo(app, 40);
+  await choose(app, "Category", "Career Development");
+  await expect(app.getByText("Switch to Career Development?")).toBeVisible();
+  await button(app, "From now on").click();
+
+  const first = app.getByRole("listitem").filter({ hasText: "Japanese Language" });
+  await expect(first).toContainText(/40m/);
+  await expect(button(app, "Pause")).toBeVisible();
+  await expect(app.getByRole("timer")).toHaveAccessibleName(/^(no time|\d+ seconds?)$/);
+  await expect(app.getByRole("combobox", { name: "Category", exact: true })).toHaveText(
+    "Career Development",
+  );
+  await expectSaved(app);
+  const { running } = await callFunction<{ running: object | null }>(account, "get_overview");
+  expect(running).not.toBeNull();
+
+  await button(app, "Undo").click();
+  await expect(first).toHaveCount(0);
+  await expect(app.getByRole("timer")).toHaveAccessibleName(/^4[01] minutes$/);
+});

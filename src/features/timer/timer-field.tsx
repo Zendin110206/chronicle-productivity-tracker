@@ -6,6 +6,7 @@ import { cn } from "@/components/ui/cn";
 import { Menu, MenuItem } from "@/components/ui/menu";
 import { useDaySessions } from "@/features/sessions/use-day-sessions";
 import { CategorySelect } from "@/features/sessions/category-select";
+import { clock } from "@/lib/api";
 import {
   breakSeconds,
   isPaused,
@@ -36,6 +37,7 @@ import { RhythmButton } from "./rhythm-dialog";
 import { RhythmBar, RhythmNotice, rhythmStatus } from "./rhythm-display";
 import { StartTimeDialog } from "./start-time-dialog";
 import { BigDuration, Countdown, Stopwatch } from "./stopwatch";
+import { ASK_AFTER_SECONDS, SwitchNotice, type SwitchQuestion } from "./switch-notice";
 import { timerState } from "./timer-state";
 import { useRhythm } from "./use-rhythm";
 
@@ -64,6 +66,22 @@ export function TimerField() {
   const totals = useTotals(today, now);
   const shown = running ?? finished?.after ?? null;
   const rhythm = useRhythm(now);
+  const [question, setQuestion] = useState<SwitchQuestion | null>(null);
+  const asked = running && question?.sessionId === running.id ? question : null;
+
+  const chooseCategory = (categoryId: string | null) => {
+    const matters =
+      running &&
+      categoryId !== running.categoryId &&
+      productiveSeconds(running, now) >= ASK_AFTER_SECONDS;
+    if (matters) {
+      setQuestion({ sessionId: running.id, categoryId, at: clock.second() });
+      return;
+    }
+    setQuestion(null);
+    draft.setCategoryId(categoryId);
+    changeRunning({ categoryId });
+  };
   const details = running && rhythm && { ...rhythm, session: running, now };
 
   return (
@@ -95,11 +113,8 @@ export function TimerField() {
         <div className="flex flex-col gap-2.5 sm:flex-row">
           <CategorySelect
             look="field"
-            value={running ? running.categoryId : draft.categoryId}
-            onChange={(categoryId) => {
-              draft.setCategoryId(categoryId);
-              changeRunning({ categoryId });
-            }}
+            value={(asked ?? running ?? draft).categoryId}
+            onChange={chooseCategory}
             className="sm:max-w-64"
           />
           <NoteInput
@@ -113,6 +128,14 @@ export function TimerField() {
         </div>
         <Buttons />
       </div>
+      {running && asked && (
+        <SwitchNotice
+          question={asked}
+          session={running}
+          onDone={() => setQuestion(null)}
+          className={NOTICE}
+        />
+      )}
       {running && <LongSessionNotice session={running} now={now} className={NOTICE} />}
       {details && <RhythmNotice {...details} className={NOTICE} />}
       <TodayPanel today={today} now={now} totals={totals} className="max-md:order-2" />
