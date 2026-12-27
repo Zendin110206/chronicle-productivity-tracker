@@ -198,6 +198,8 @@ test("splits an hour between two subjects", async ({ app, account }) => {
   await dialog.getByLabel("Minutes").fill("40");
   await dialog.getByRole("group", { name: "First" }).getByRole("combobox").click();
   await app.getByRole("option", { name: "Japanese Language" }).click();
+  // The first list fades out for a moment.
+  await expect(app.getByRole("listbox")).toHaveCount(0);
   await dialog.getByRole("group", { name: "Then" }).getByRole("combobox").click();
   await app.getByRole("option", { name: "Career Development" }).click();
   await dialog.getByRole("button", { name: "Split into 40m and 20m" }).click();
