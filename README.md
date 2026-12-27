@@ -105,8 +105,11 @@ Found a bug, or did it count something wrong? [Open an issue](https://github.com
 
 - [TailAdmin](https://github.com/TailAdmin/free-nextjs-admin-dashboard) (MIT), whose selects and form fields I took as the model for mine
 - [Base UI](https://base-ui.com) for menus and dialogs that work with a keyboard
+- Saekano, for Megumi Kato. She waits on the sign-in page, and she is not amused by a wrong password
 - [M PLUS](https://mplusfonts.github.io/) by Coji Morishita, a font from Japan, so that a note about に looks as good as the rest
 
 ## License
 
 [MIT](LICENSE). Do whatever you want with it.
+
+Only the clips in `public/megumi` are not mine to give away. They are from the anime Saekano and belong to the people who made it.
