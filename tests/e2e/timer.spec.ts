@@ -112,6 +112,7 @@ test("finish can be undone, and the time goes on as if nothing had happened", as
 });
 
 test("the panel gets quiet again and shows how much it was today", async ({ app }) => {
+  test.skip(clockAgo(0) < "01:36", "Until then, a part of the 95 minutes belongs to yesterday.");
   await app.goto("/");
   await button(app, "Start").click();
   await startedAgo(app, 95);
