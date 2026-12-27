@@ -7,6 +7,7 @@ import { Field } from "@/components/ui/field";
 import { changePassword } from "@/lib/auth";
 import { useAccount } from "@/state/account";
 import { AccountPage, linkClass } from "./account-page";
+import { EXPIRED, NEW_PASSWORD } from "./megumi/scenes";
 import { PasswordInput } from "./password-input";
 import { Problem } from "./problem";
 import { textOf, useFormAction } from "./use-form-action";
@@ -24,6 +25,7 @@ export function ResetPassword() {
     return (
       <AccountPage
         title="This link no longer works"
+        scene={EXPIRED}
         intro="A link to choose a new password works once, and only for an hour."
         footer={
           <Link href="/forgot-password" className={linkClass}>
@@ -36,7 +38,7 @@ export function ResetPassword() {
     );
   }
   return (
-    <AccountPage title="Choose a new password">
+    <AccountPage title="Choose a new password" scene={NEW_PASSWORD}>
       <form onSubmit={onSubmit} className="flex flex-col gap-4.5">
         <Field label="New password" hint="At least 8 characters.">
           {(control) => (

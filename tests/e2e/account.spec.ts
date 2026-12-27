@@ -6,6 +6,8 @@ test("somebody new creates an account, signs out, and comes back", async ({ page
   const email = `${randomUUID()}@chronicle.test`;
   await page.goto("/");
   await expect(page).toHaveURL(/\/sign-in$/);
+  await button(page, "I'm still normal").click();
+  await expect(page.getByText("Let's go with that")).toBeVisible();
   await page.getByRole("link", { name: "Create an account" }).click();
   await page.getByLabel("Your name").fill("Zaenal");
   await page.getByLabel("E-mail").fill(email);
@@ -21,8 +23,10 @@ test("somebody new creates an account, signs out, and comes back", async ({ page
   await page.getByLabel("Password", { exact: true }).fill("wrong-password");
   await button(page, "Sign in").click();
   await expect(page.getByRole("alert").filter({ hasText: "wrong" })).toBeVisible();
+  await expect(page.getByText("Good grief")).toBeVisible();
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await button(page, "Sign in").click();
+  await expect(page.getByText("Welcome back")).toBeVisible();
   await expect(timer(page)).toBeVisible();
 });
 

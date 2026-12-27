@@ -11,7 +11,8 @@ export class AuthProblem extends Error {
   }
 }
 
-const NO_CONNECTION = "Chronicle cannot reach the server. Check your connection and try again.";
+export const NO_CONNECTION =
+  "Chronicle cannot reach the server. Check your connection and try again.";
 
 function problemOf(error: AuthError): AuthProblem {
   switch (error.code) {

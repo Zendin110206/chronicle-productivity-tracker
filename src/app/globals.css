@@ -43,6 +43,10 @@
   --category-pink: #c94f9b;
   --category-none: #98a59e;
 
+  /* Cherry blossoms, for the pages with Megumi. */
+  --sakura: #f7c3d1;
+  --sakura-ink: #5b2036;
+
   --shadow-pop: 0 12px 28px -8px rgb(16 33 24 / 0.16), 0 3px 8px -3px rgb(16 33 24 / 0.08);
   /* At the lower edge of a list when more of it follows. */
   --edge: rgb(16 33 24 / 0.13);
@@ -150,6 +154,24 @@
   --level-2: #4d8a5b;
 }
 
+/*
+ * On the pages for people who are not signed in, the squares follow the mood of Megumi.
+ * They go out after a wrong password, and they bloom for everybody who comes in.
+ */
+[data-field][data-mood="wrong"] {
+  --level-1: var(--level-0);
+  --level-2: var(--level-0);
+  --level-3: var(--level-0);
+  --level-4: var(--level-0);
+}
+
+[data-field][data-mood="bloom"] {
+  --level-1: #8d5566;
+  --level-2: #cf889c;
+  --level-3: #f7c3d1;
+  --level-4: #ffe9ef;
+}
+
 /* Theme --------------------------------------------------------------------- */
 
 @theme inline {
@@ -184,6 +206,8 @@
   --color-field-soft: var(--field-soft);
   --color-field-control: var(--field-control);
   --color-field-control-strong: var(--field-control-strong);
+  --color-sakura: var(--sakura);
+  --color-sakura-ink: var(--sakura-ink);
   --color-level-0: var(--level-0);
   --color-level-1: var(--level-1);
   --color-level-2: var(--level-2);
@@ -218,6 +242,27 @@
 
   --animate-breathe: breathe 2.6s ease-in-out infinite;
   --animate-appear: appear 420ms ease-out backwards;
+
+  --animate-written: written 1ms linear backwards;
+  --animate-translated: written 320ms ease-out backwards;
+  --animate-shake: shake 380ms ease-in-out;
+
+  @keyframes written {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes shake {
+    20%,
+    60% {
+      translate: -7px 0;
+    }
+    40%,
+    80% {
+      translate: 7px 0;
+    }
+  }
 
   @keyframes breathe {
     50% {
@@ -349,6 +394,29 @@
       border: 1px solid CanvasText;
       forced-color-adjust: none;
     }
+  }
+}
+
+/* Petals -------------------------------------------------------------------- */
+
+@layer components {
+  /* They fall once across the page, and the wind comes from the right. */
+  .petal {
+    position: absolute;
+    top: -1.5rem;
+    left: var(--x);
+    width: var(--size);
+    aspect-ratio: 1;
+    border-radius: 24%;
+    background: var(--sakura);
+    animation: fall var(--time) cubic-bezier(0.35, 0.1, 0.65, 0.9) var(--wait) both;
+  }
+}
+
+@keyframes fall {
+  to {
+    translate: -22vw calc(100dvh + 3rem);
+    rotate: var(--turn);
   }
 }
 

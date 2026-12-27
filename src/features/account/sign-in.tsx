@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect } from "react";
+import { useSearchParams } from "next/navigation";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { SetupHelp } from "@/features/shell/setup-help";
@@ -10,29 +10,30 @@ import { safeNext, signIn } from "@/lib/auth";
 import { isConfigured } from "@/lib/supabase/client";
 import { useAccount } from "@/state/account";
 import { AccountPage, linkClass } from "./account-page";
+import { clipsOf, greetingAt, SIGN_IN } from "./megumi/scenes";
+import { useAttention } from "./megumi/use-attention";
 import { PasswordInput } from "./password-input";
 import { Problem } from "./problem";
 import { textOf, useFormAction } from "./use-form-action";
 import { useSignupsOpen } from "./use-signups-open";
 
 export function SignIn() {
-  const router = useRouter();
   const next = safeNext(useSearchParams().get("next"));
   const account = useAccount();
   const signupsOpen = useSignupsOpen();
   const signedIn = typeof account === "object";
+  const [greeting] = useState(() => greetingAt(new Date().getHours()));
   const { busy, problem, onSubmit } = useFormAction((data) =>
     signIn(textOf(data, "email"), textOf(data, "password")),
   );
-
-  useEffect(() => {
-    if (signedIn) router.replace(next);
-  }, [signedIn, router, next]);
+  const { scene, watch, setVisible } = useAttention(SIGN_IN, { problem, signedIn, next });
 
   if (!isConfigured) return <SetupHelp />;
   return (
     <AccountPage
       title="Sign in"
+      scene={scene === SIGN_IN.hello ? greeting : scene}
+      clips={clipsOf(SIGN_IN)}
       footer={
         signupsOpen && (
           <>
@@ -44,7 +45,7 @@ export function SignIn() {
         )
       }
     >
-      <form onSubmit={onSubmit} className="flex flex-col gap-4.5">
+      <form onSubmit={onSubmit} {...watch} className="flex flex-col gap-4.5">
         <Field label="E-mail">
           {(control) => (
             <Input
@@ -65,6 +66,7 @@ export function SignIn() {
                 name="password"
                 autoComplete="current-password"
                 required
+                onVisibleChange={setVisible}
               />
             )}
           </Field>

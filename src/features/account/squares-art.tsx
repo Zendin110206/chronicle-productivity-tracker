@@ -1,11 +1,5 @@
-/** The same "random" numbers on every visit, so the pattern does not jump. */
-function randomFrom(seed: number) {
-  let state = seed;
-  return () => {
-    state = (Math.imul(state, 1_103_515_245) + 12_345) & 0x7fffffff;
-    return state / 0x7fffffff;
-  };
-}
+import { cn } from "@/components/ui/cn";
+import { randomFrom } from "./random";
 
 /** Quiet weeks at the start, and many good days later. `progress` goes from 0 to 1. */
 function levels(count: number, seed: number, progress: (index: number) => number): number[] {
@@ -21,51 +15,32 @@ const COLUMNS = 16;
 const ROWS = 24;
 const TALL = levels(COLUMNS * ROWS, 41, (index) => Math.floor(index / COLUMNS) / (ROWS - 1));
 
+const GAP = "0.45vw";
+/** As many whole rows as there is room for, because half a square is not a day. */
+const WHOLE_ROWS = `calc(round(down, 100cqh + ${GAP}, (100cqw + ${GAP}) / ${COLUMNS}) - ${GAP})`;
+
 /** For the side of a large screen. It grows from the bottom, and the rest is cut off at the top. */
-export function SquaresArt() {
+export function SquaresArt({ className }: { className?: string }) {
   return (
-    <div
-      aria-hidden
-      className="grid gap-[0.45vw]"
-      style={{ gridTemplateColumns: `repeat(${COLUMNS}, minmax(0, 1fr))` }}
-    >
-      {TALL.map((level, index) => (
-        <span
-          key={index}
-          data-level={level}
-          className="cell animate-appear rounded-[18%]"
-          style={{
-            animationDelay: `${Math.floor(index / COLUMNS) * 38 + (index % COLUMNS) * 9}ms`,
-          }}
-        />
-      ))}
-    </div>
-  );
-}
-
-const WEEKS = 58;
-const DAYS = 5;
-/** How many of the last weeks get greener and greener. That is what a phone can show. */
-const RISING = 20;
-const WIDE = levels(
-  WEEKS * DAYS,
-  7,
-  (index) => (Math.floor(index / DAYS) - (WEEKS - RISING)) / RISING,
-);
-
-/** For the top of a phone. The newest weeks are at the right edge, like in the year of activity. */
-export function SquaresBand() {
-  return (
-    <div aria-hidden className="flex justify-end overflow-hidden">
-      <div className="grid shrink-0 grid-flow-col grid-rows-5 gap-1">
-        {WIDE.map((level, index) => (
-          <span
-            key={index}
-            data-level={level}
-            className="cell size-3.5 animate-appear"
-            style={{ animationDelay: `${Math.floor(index / DAYS) * 12}ms` }}
-          />
-        ))}
+    <div aria-hidden className={cn("[container-type:size] flex flex-col justify-end", className)}>
+      <div className="flex flex-col justify-end overflow-hidden" style={{ height: WHOLE_ROWS }}>
+        <div
+          className="grid shrink-0"
+          style={{ gap: GAP, gridTemplateColumns: `repeat(${COLUMNS}, minmax(0, 1fr))` }}
+        >
+          {TALL.map((level, index) => (
+            <span
+              key={index}
+              data-level={level}
+              className="cell animate-appear rounded-[18%] transition-colors duration-500"
+              style={{
+                animationDelay: `${Math.floor(index / COLUMNS) * 38 + (index % COLUMNS) * 9}ms`,
+                // Megumi can switch them off, or let them bloom. That goes through them like a wave.
+                transitionDelay: `${(ROWS - Math.floor(index / COLUMNS)) * 45 + (index % COLUMNS) * 18}ms`,
+              }}
+            />
+          ))}
+        </div>
       </div>
     </div>
   );

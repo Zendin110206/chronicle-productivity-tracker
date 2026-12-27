@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { requestPasswordReset } from "@/lib/auth";
 import { AccountPage, linkClass } from "./account-page";
+import { FORGOT, SENT } from "./megumi/scenes";
 import { Problem } from "./problem";
 import { textOf, useFormAction } from "./use-form-action";
 
@@ -19,6 +20,7 @@ export function ForgotPassword() {
   return (
     <AccountPage
       title={sent ? "Check your e-mail" : "Forgot your password?"}
+      scene={sent ? SENT : FORGOT}
       intro={
         sent
           ? "If there is an account with this address, a link to choose a new password is on its way."
